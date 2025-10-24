@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - RideSharing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .register-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .role-selection {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .role-card {
+            flex: 1;
+            padding: 20px;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .role-card:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+        }
+        
+        .role-card.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .role-card .icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        .role-card .title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .role-card .subtitle {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        label .required {
+            color: #dc3545;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="tel"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .driver-fields {
+            display: none;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .driver-fields.show {
+            display: block;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+        
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="logo">
+            <h1>🚗 RideShare</h1>
+            <p>Create your account</p>
+        </div>
+        
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        
+        <form th:action="@{/register}" method="post" id="registerForm">
+            <!-- Role Selection -->
+            <div class="role-selection">
+                <div class="role-card" id="customerCard" onclick="selectRole('CUSTOMER')">
+                    <div class="icon">👤</div>
+                    <div class="title">Customer</div>
+                    <div class="subtitle">Book rides</div>
+                </div>
+                <div class="role-card" id="driverCard" onclick="selectRole('DRIVER')">
+                    <div class="icon">🚗</div>
+                    <div class="title">Driver</div>
+                    <div class="subtitle">Earn money</div>
+                </div>
+            </div>
+            
+            <input type="hidden" name="role" id="roleInput" value="" required>
+            
+            <!-- Common Fields -->
+            <div class="form-group">
+                <label>Username <span class="required">*</span></label>
+                <input type="text" name="username" required placeholder="Choose a username">
+            </div>
+            
+            <div class="form-group">
+                <label>Full Name <span class="required">*</span></label>
+                <input type="text" name="name" required placeholder="Enter your full name">
+            </div>
+            
+            <div class="form-group">
+                <label>Email <span class="required">*</span></label>
+                <input type="email" name="email" required placeholder="your.email@example.com">
+            </div>
+            
+            <div class="form-group">
+                <label>Phone Number <span class="required">*</span></label>
+                <input type="tel" name="phoneNumber" required placeholder="+91-1234567890">
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Password <span class="required">*</span></label>
+                    <input type="password" name="password" id="password" required placeholder="Create password" minlength="6">
+                </div>
+                
+                <div class="form-group">
+                    <label>Confirm Password <span class="required">*</span></label>
+                    <input type="password" id="confirmPassword" required placeholder="Confirm password" minlength="6">
+                </div>
+            </div>
+            
+            <!-- Driver-Specific Fields -->
+            <div class="driver-fields" id="driverFields">
+                <h3 style="margin-bottom: 15px; color: #333;">Driver Information</h3>
+                
+                <div class="form-group">
+                    <label>License Number <span class="required">*</span></label>
+                    <input type="text" name="licenseNumber" id="licenseNumber" placeholder="DL-1234567890">
+                </div>
+                
+                <div class="form-group">
+                    <label>Vehicle Number <span class="required">*</span></label>
+                    <input type="text" name="vehicleNumber" id="vehicleNumber" placeholder="KA01AB1234">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Vehicle Type <span class="required">*</span></label>
+                        <select name="vehicleType" id="vehicleType">
+                            <option value="">Select type</option>
+                            <option value="Sedan">Sedan</option>
+                            <option value="SUV">SUV</option>
+                            <option value="Hatchback">Hatchback</option>
+                            <option value="Auto">Auto Rickshaw</option>
+                            <option value="Bike">Motorcycle</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Vehicle Category <span class="required">*</span></label>
+                        <select name="vehicleCategory" id="vehicleCategory">
+                            <option value="">Select category</option>
+                            <option value="CAR">Car</option>
+                            <option value="AUTO">Auto</option>
+                            <option value="BIKE">Bike</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Service Type <span class="required">*</span></label>
+                    <select name="serviceType" id="serviceType">
+                        <option value="">Select service</option>
+                        <option value="ECONOMY">Economy</option>
+                        <option value="STANDARD">Standard</option>
+                        <option value="PREMIUM">Premium</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn" id="submitBtn" disabled>
+                Create Account
+            </button>
+        </form>
+        
+        <div class="login-link">
+            Already have an account? <a href="/login">Login here</a>
+        </div>
+    </div>
+    
+    <script>
+        let selectedRole = '';
+        
+        function selectRole(role) {
+            selectedRole = role;
+            document.getElementById('roleInput').value = role;
+            
+            // Update UI
+            document.getElementById('customerCard').classList.remove('active');
+            document.getElementById('driverCard').classList.remove('active');
+            
+            if (role === 'CUSTOMER') {
+                document.getElementById('customerCard').classList.add('active');
+                document.getElementById('driverFields').classList.remove('show');
+                // Remove required from driver fields
+                document.getElementById('licenseNumber').removeAttribute('required');
+                document.getElementById('vehicleNumber').removeAttribute('required');
+                document.getElementById('vehicleType').removeAttribute('required');
+                document.getElementById('vehicleCategory').removeAttribute('required');
+                document.getElementById('serviceType').removeAttribute('required');
+            } else {
+                document.getElementById('driverCard').classList.add('active');
+                document.getElementById('driverFields').classList.add('show');
+                // Add required to driver fields
+                document.getElementById('licenseNumber').setAttribute('required', 'required');
+                document.getElementById('vehicleNumber').setAttribute('required', 'required');
+                document.getElementById('vehicleType').setAttribute('required', 'required');
+                document.getElementById('vehicleCategory').setAttribute('required', 'required');
+                document.getElementById('serviceType').setAttribute('required', 'required');
+            }
+            
+            document.getElementById('submitBtn').disabled = false;
+        }
+        
+        // Password validation
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                alert('Passwords do not match!');
+                return false;
+            }
+            
+            if (!selectedRole) {
+                e.preventDefault();
+                alert('Please select whether you want to register as a Customer or Driver');
+                return false;
+            }
+            
+            return true;
+        });
+    </script>
+</body>
+</html>
