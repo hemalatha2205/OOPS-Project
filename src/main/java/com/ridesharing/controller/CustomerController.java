@@ -72,10 +72,14 @@ public class CustomerController {
                          @RequestParam Double dropLat,
                          @RequestParam Double dropLng,
                          @RequestParam Double distance,
-                         @RequestParam String rideType) throws Exception {
+                         @RequestParam String rideType) {
         
-        return rideService.requestRide(riderId, pickupLocation, pickupLat, pickupLng,
-                dropLocation, dropLat, dropLng, distance, rideType).get();
+        try {
+            return rideService.requestRide(riderId, pickupLocation, pickupLat, pickupLng,
+                    dropLocation, dropLat, dropLng, distance, rideType).get();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to book ride: " + e.getMessage(), e);
+        }
     }
     
     @GetMapping("/my-rides")

@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>Driver Dashboard</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -205,13 +207,24 @@
     </div>
     
     <script>
+        // Get CSRF token
+        const token = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+        const header = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+        
         function toggleStatus() {
             fetch('/driver/toggle-status', {
-                method: 'POST'
+                method: 'POST',
+                headers: {
+                    [header]: token
+                }
             })
             .then(response => response.json())
             .then(data => {
                 window.location.reload();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to toggle status');
             });
         }
         
@@ -231,20 +244,45 @@
         function saveService() {
             fetch('/driver/update-service', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    [header]: token
+                },
                 body: `vehicleCategory=${currentVehicle}&serviceType=${currentService}`
             })
-            .then(() => window.location.reload());
+            .then(() => window.location.reload())
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to update service');
+            });
         }
         
         function startRide(rideId) {
-            fetch(`/driver/start-ride/${rideId}`, {method: 'POST'})
-                .then(() => window.location.reload());
+            fetch(`/driver/start-ride/${rideId}`, {
+                method: 'POST',
+                headers: {
+                    [header]: token
+                }
+            })
+            .then(() => window.location.reload())
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to start ride');
+            });
         }
         
         function completeRide(rideId) {
-            fetch(`/driver/complete-ride/${rideId}`, {method: 'POST'})
-                .then(() => window.location.reload());
+            fetch(`/driver/complete-ride/${rideId}`, {
+                method: 'POST',
+                headers: {
+                    [header]: token
+                }
+            })
+            .then(() => window.location.reload())
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to complete ride');
+            });
         }
     </script>
 </body>

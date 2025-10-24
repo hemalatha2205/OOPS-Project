@@ -1,5 +1,6 @@
 package com.ridesharing.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.util.ArrayList;
@@ -38,6 +39,7 @@ public class Rider {
     
     @OneToMany(mappedBy = "rider", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @ToString.Exclude
+    @JsonIgnore
     @Builder.Default
     private List<Ride> rideHistory = new ArrayList<>();
     

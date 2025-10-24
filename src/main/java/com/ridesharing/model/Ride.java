@@ -1,5 +1,6 @@
 package com.ridesharing.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -20,11 +21,13 @@ public abstract class Ride {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "rider_id", nullable = false)
     @ToString.Exclude
+    @JsonIgnoreProperties({"rideHistory", "user"})
     private Rider rider;
     
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "driver_id")
     @ToString.Exclude
+    @JsonIgnoreProperties({"rideHistory", "user"})
     private Driver driver;
     
     @Column(nullable = false)

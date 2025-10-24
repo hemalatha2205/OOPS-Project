@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title>Customer Dashboard - RideSharing</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
@@ -496,20 +498,37 @@
             document.getElementById('bookBtn').disabled = true;
             document.getElementById('bookBtn').textContent = 'Booking...';
             
+            // Get CSRF token
+            const token = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+            const header = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+            
             fetch('/customer/book-ride', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
+                    [header]: token
                 },
                 body: formData
             })
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Booking failed');
+                }
+                return response.json();
+            })
             .then(data => {
-                alert('Ride booked successfully! Driver assigned: ID ' + data.driver.id);
+                if (data.driver && data.driver.id) {
+                    alert('Ride booked successfully! Driver assigned: ' + data.driver.name);
+                } else if (data.id) {
+                    alert('Ride booked successfully! Ride ID: ' + data.id + '\nSearching for available driver...');
+                } else {
+                    alert('Ride booked successfully!');
+                }
                 window.location.reload();
             })
             .catch(error => {
-                alert('Error booking ride: ' + error.message);
+                console.error('Booking error:', error);
+                alert('Error booking ride. Please make sure a driver is online and try again.');
                 document.getElementById('bookBtn').disabled = false;
                 document.getElementById('bookBtn').textContent = 'Book Ride';
             });
