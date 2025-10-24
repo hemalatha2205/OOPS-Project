@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Ride - RideSharing App</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">🚗 RideShare</h1>
+            <ul class="nav-menu">
+                <li><a th:href="@{/riders}">Riders</a></li>
+                <li><a th:href="@{/drivers}">Drivers</a></li>
+                <li><a th:href="@{/book-ride}" class="active">Book Ride</a></li>
+                <li><a th:href="@{/rides}">Rides</a></li>
+                <li><a th:href="@{/analytics}">Analytics</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        <h2>Book a Ride</h2>
+        
+        <div class="card">
+            <form id="bookRideForm" class="form-grid">
+                <select id="riderId" required>
+                    <option value="">Select Rider</option>
+                    <option th:each="rider : ${riders}" th:value="${rider.id}" th:text="${rider.name}"></option>
+                </select>
+                
+                <select id="rideType" required>
+                    <option value="">Select Ride Type</option>
+                    <option value="POOL">Pool Ride (Economical)</option>
+                    <option value="STANDARD">Standard Ride</option>
+                    <option value="LUXURY">Luxury Ride (Premium)</option>
+                </select>
+                
+                <input type="text" id="pickupLocation" placeholder="Pickup Location" value="Connaught Place, Delhi" required>
+                <input type="number" id="pickupLat" placeholder="Pickup Latitude" value="28.6304" step="0.000001" required>
+                <input type="number" id="pickupLon" placeholder="Pickup Longitude" value="77.2177" step="0.000001" required>
+                
+                <input type="text" id="dropLocation" placeholder="Drop Location" value="India Gate, Delhi" required>
+                <input type="number" id="dropLat" placeholder="Drop Latitude" value="28.6129" step="0.000001" required>
+                <input type="number" id="dropLon" placeholder="Drop Longitude" value="77.2295" step="0.000001" required>
+                
+                <div style="grid-column: 1 / -1;">
+                    <label>
+                        <input type="checkbox" id="surgeActive"> Apply Surge Pricing (1.5x)
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-large">Book Ride</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Fare Estimator</h3>
+            <div class="fare-info">
+                <div class="fare-card">
+                    <h4>🚙 Pool Ride</h4>
+                    <p>Base: ₹30 + ₹8/km</p>
+                </div>
+                <div class="fare-card">
+                    <h4>🚗 Standard Ride</h4>
+                    <p>Base: ₹50 + ₹12/km</p>
+                </div>
+                <div class="fare-card">
+                    <h4>🚘 Luxury Ride</h4>
+                    <p>Base: ₹100 + ₹20/km</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="rideResult" style="display: none;">
+            <h3>Ride Booked Successfully! ✓</h3>
+            <div id="rideDetails"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('bookRideForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const rideRequest = {
+                riderId: parseInt(document.getElementById('riderId').value),
+                rideType: document.getElementById('rideType').value,
+                pickupLocation: document.getElementById('pickupLocation').value,
+                pickupLatitude: parseFloat(document.getElementById('pickupLat').value),
+                pickupLongitude: parseFloat(document.getElementById('pickupLon').value),
+                dropLocation: document.getElementById('dropLocation').value,
+                dropLatitude: parseFloat(document.getElementById('dropLat').value),
+                dropLongitude: parseFloat(document.getElementById('dropLon').value),
+                surgeActive: document.getElementById('surgeActive').checked
+            };
+            
+            try {
+                const response = await fetch('/api/rides/request', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(rideRequest)
+                });
+                
+                if (response.ok) {
+                    const ride = await response.json();
+                    displayRideDetails(ride);
+                } else {
+                    const error = await response.json();
+                    alert('Error: ' + error.message);
+                }
+            } catch (error) {
+                alert('Error booking ride: ' + error.message);
+            }
+        });
+        
+        function displayRideDetails(ride) {
+            const resultDiv = document.getElementById('rideResult');
+            const detailsDiv = document.getElementById('rideDetails');
+            
+            detailsDiv.innerHTML = `
+                <div class="ride-details">
+                    <p><strong>Ride ID:</strong> ${ride.id}</p>
+                    <p><strong>Type:</strong> ${ride.rideTypeName}</p>
+                    <p><strong>Status:</strong> ${ride.status}</p>
+                    <p><strong>Distance:</strong> ${ride.distance.toFixed(2)} km</p>
+                    <p><strong>Fare:</strong> ₹${ride.fare.toFixed(2)}</p>
+                    <p><strong>Surge Applied:</strong> ${ride.surgeActive ? 'Yes' : 'No'}</p>
+                    <div class="btn-group">
+                        <button class="btn btn-success" onclick="startRide(${ride.id})">Start Ride</button>
+                        <button class="btn btn-primary" onclick="completeRide(${ride.id})">Complete Ride</button>
+                    </div>
+                </div>
+            `;
+            
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        async function startRide(rideId) {
+            try {
+                const response = await fetch(`/api/rides/${rideId}/start`, {
+                    method: 'PUT'
+                });
+                
+                if (response.ok) {
+                    alert('Ride started successfully!');
+                } else {
+                    alert('Error starting ride');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        async function completeRide(rideId) {
+            try {
+                const response = await fetch(`/api/rides/${rideId}/complete`, {
+                    method: 'PUT'
+                });
+                
+                if (response.ok) {
+                    alert('Ride completed successfully! Payment processed.');
+                    location.reload();
+                } else {
+                    const error = await response.json();
+                    alert('Error: ' + error.message);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

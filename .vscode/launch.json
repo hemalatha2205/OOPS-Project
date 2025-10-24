@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run RideSharing App",
+            "request": "launch",
+            "mainClass": "com.ridesharing.RideSharingApplication",
+            "projectName": "ridesharing-app",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "type": "java",
+            "name": "Debug RideSharing App",
+            "request": "launch",
+            "mainClass": "com.ridesharing.RideSharingApplication",
+            "projectName": "ridesharing-app"
+        }
+    ]
+}

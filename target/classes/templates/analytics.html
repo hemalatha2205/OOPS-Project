@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - RideSharing App</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">🚗 RideShare</h1>
+            <ul class="nav-menu">
+                <li><a th:href="@{/riders}">Riders</a></li>
+                <li><a th:href="@{/drivers}">Drivers</a></li>
+                <li><a th:href="@{/book-ride}">Book Ride</a></li>
+                <li><a th:href="@{/rides}">Rides</a></li>
+                <li><a th:href="@{/analytics}" class="active">Analytics</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        <h2>Analytics Dashboard</h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>Total Completed Rides</h4>
+                <p class="stat-number" th:text="${completedRides}"></p>
+            </div>
+            <div class="stat-card" th:each="entry : ${ridesByType}">
+                <h4 th:text="${entry.key + ' Rides'}"></h4>
+                <p class="stat-number" th:text="${entry.value}"></p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Top Earning Drivers</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Driver Name</th>
+                            <th>License</th>
+                            <th>Total Earnings</th>
+                            <th>Rides Completed</th>
+                            <th>Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="driver, stat : ${topDrivers}" th:if="${stat.index < 10}">
+                            <td th:text="${stat.index + 1}"></td>
+                            <td th:text="${driver.name}"></td>
+                            <td th:text="${driver.licenseNumber}"></td>
+                            <td>₹<span th:text="${#numbers.formatDecimal(driver.totalEarnings, 0, 2)}"></span></td>
+                            <td th:text="${driver.rideHistory.size()}"></td>
+                            <td th:text="${driver.rating != null ? driver.rating : 'N/A'}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Revenue Insights</h3>
+            <div id="revenueChart"></div>
+        </div>
+    </div>
+
+    <script>
+        // Additional analytics can be loaded via JavaScript
+    </script>
+</body>
+</html>

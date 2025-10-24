@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drivers - RideSharing App</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">🚗 RideShare</h1>
+            <ul class="nav-menu">
+                <li><a th:href="@{/riders}">Riders</a></li>
+                <li><a th:href="@{/drivers}" class="active">Drivers</a></li>
+                <li><a th:href="@{/book-ride}">Book Ride</a></li>
+                <li><a th:href="@{/rides}">Rides</a></li>
+                <li><a th:href="@{/analytics}">Analytics</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        <h2>Manage Drivers</h2>
+        
+        <div class="card">
+            <h3>Add New Driver</h3>
+            <form id="addDriverForm" class="form-grid">
+                <input type="text" id="name" placeholder="Name" required>
+                <input type="text" id="license" placeholder="License Number" required>
+                <input type="text" id="vehicleType" placeholder="Vehicle Type" required>
+                <input type="text" id="vehicleNumber" placeholder="Vehicle Number" required>
+                <input type="number" id="latitude" placeholder="Latitude" step="0.000001" value="28.6139" required>
+                <input type="number" id="longitude" placeholder="Longitude" step="0.000001" value="77.2090" required>
+                <button type="submit" class="btn btn-primary">Add Driver</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>All Drivers</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>License</th>
+                            <th>Vehicle</th>
+                            <th>Available</th>
+                            <th>Total Earnings</th>
+                            <th>Rating</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="driver : ${drivers}">
+                            <td th:text="${driver.id}"></td>
+                            <td th:text="${driver.name}"></td>
+                            <td th:text="${driver.licenseNumber}"></td>
+                            <td th:text="${driver.vehicleType + ' - ' + driver.vehicleNumber}"></td>
+                            <td>
+                                <span th:text="${driver.available ? '✓ Available' : '✗ Busy'}" 
+                                      th:class="${driver.available ? 'status-available' : 'status-busy'}"></span>
+                            </td>
+                            <td>₹<span th:text="${#numbers.formatDecimal(driver.totalEarnings, 0, 2)}"></span></td>
+                            <td th:text="${driver.rating != null ? driver.rating : 'N/A'}"></td>
+                            <td>
+                                <button class="btn btn-small" th:onclick="'toggleAvailability(' + ${driver.id} + ', ' + ${driver.available} + ')'">
+                                    Toggle Status
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('addDriverForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const driver = {
+                name: document.getElementById('name').value,
+                licenseNumber: document.getElementById('license').value,
+                vehicleType: document.getElementById('vehicleType').value,
+                vehicleNumber: document.getElementById('vehicleNumber').value,
+                latitude: parseFloat(document.getElementById('latitude').value),
+                longitude: parseFloat(document.getElementById('longitude').value),
+                available: true,
+                rating: 4.5,
+                totalEarnings: 0.0
+            };
+            
+            try {
+                const response = await fetch('/api/drivers', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(driver)
+                });
+                
+                if (response.ok) {
+                    alert('Driver added successfully!');
+                    location.reload();
+                } else {
+                    alert('Error adding driver');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+        
+        async function toggleAvailability(driverId, currentStatus) {
+            try {
+                const response = await fetch(`/api/drivers/${driverId}/availability`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ available: !currentStatus })
+                });
+                
+                if (response.ok) {
+                    alert('Driver status updated!');
+                    location.reload();
+                } else {
+                    alert('Error updating status');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

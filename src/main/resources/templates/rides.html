@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rides - RideSharing App</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">🚗 RideShare</h1>
+            <ul class="nav-menu">
+                <li><a th:href="@{/riders}">Riders</a></li>
+                <li><a th:href="@{/drivers}">Drivers</a></li>
+                <li><a th:href="@{/book-ride}">Book Ride</a></li>
+                <li><a th:href="@{/rides}" class="active">Rides</a></li>
+                <li><a th:href="@{/analytics}">Analytics</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        <h2>Rides Overview</h2>
+        
+        <div class="card">
+            <h3>Rides by Type</h3>
+            <div class="stats-grid">
+                <div class="stat-card" th:each="entry : ${ridesByType}">
+                    <h4 th:text="${entry.key}"></h4>
+                    <p class="stat-number" th:text="${entry.value}"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>All Rides</h3>
+            <div class="table-container">
+                <table id="ridesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Type</th>
+                            <th>Rider</th>
+                            <th>Driver</th>
+                            <th>From → To</th>
+                            <th>Distance</th>
+                            <th>Fare</th>
+                            <th>Status</th>
+                            <th>Surge</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Will be populated via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadRides() {
+            try {
+                const response = await fetch('/api/rides/completed');
+                const rides = await response.json();
+                
+                const tbody = document.querySelector('#ridesTable tbody');
+                tbody.innerHTML = rides.map(ride => `
+                    <tr>
+                        <td>${ride.id}</td>
+                        <td>${ride.rideTypeName}</td>
+                        <td>Rider #${ride.rider.id}</td>
+                        <td>${ride.driver ? 'Driver #' + ride.driver.id : 'N/A'}</td>
+                        <td>${ride.pickupLocation} → ${ride.dropLocation}</td>
+                        <td>${ride.distance.toFixed(2)} km</td>
+                        <td>₹${ride.fare.toFixed(2)}</td>
+                        <td><span class="status-${ride.status.toLowerCase()}">${ride.status}</span></td>
+                        <td>${ride.surgeActive ? '⚡ Yes' : 'No'}</td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading rides:', error);
+            }
+        }
+        
+        loadRides();
+    </script>
+</body>
+</html>

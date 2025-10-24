@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riders - RideSharing App</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">🚗 RideShare</h1>
+            <ul class="nav-menu">
+                <li><a th:href="@{/riders}" class="active">Riders</a></li>
+                <li><a th:href="@{/drivers}">Drivers</a></li>
+                <li><a th:href="@{/book-ride}">Book Ride</a></li>
+                <li><a th:href="@{/rides}">Rides</a></li>
+                <li><a th:href="@{/analytics}">Analytics</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        <h2>Manage Riders</h2>
+        
+        <div class="card">
+            <h3>Add New Rider</h3>
+            <form id="addRiderForm" class="form-grid">
+                <input type="text" id="name" placeholder="Name" required>
+                <input type="email" id="email" placeholder="Email" required>
+                <input type="tel" id="phone" placeholder="Phone Number" required>
+                <input type="number" id="wallet" placeholder="Wallet Balance" value="500" step="0.01" required>
+                <button type="submit" class="btn btn-primary">Add Rider</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>All Riders</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Wallet Balance</th>
+                            <th>Rating</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ridersTable">
+                        <tr th:each="rider : ${riders}">
+                            <td th:text="${rider.id}"></td>
+                            <td th:text="${rider.name}"></td>
+                            <td th:text="${rider.email}"></td>
+                            <td th:text="${rider.phoneNumber}"></td>
+                            <td>₹<span th:text="${#numbers.formatDecimal(rider.walletBalance, 0, 2)}"></span></td>
+                            <td th:text="${rider.rating != null ? rider.rating : 'N/A'}"></td>
+                            <td>
+                                <button class="btn btn-small" th:onclick="'addMoney(' + ${rider.id} + ')'">Add Money</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('addRiderForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const rider = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phoneNumber: document.getElementById('phone').value,
+                walletBalance: parseFloat(document.getElementById('wallet').value),
+                rating: 4.5
+            };
+            
+            try {
+                const response = await fetch('/api/riders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(rider)
+                });
+                
+                if (response.ok) {
+                    alert('Rider added successfully!');
+                    location.reload();
+                } else {
+                    alert('Error adding rider');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+        
+        async function addMoney(riderId) {
+            const amount = prompt('Enter amount to add to wallet:');
+            if (amount && !isNaN(amount)) {
+                try {
+                    const response = await fetch(`/api/riders/${riderId}/wallet/add`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ amount: parseFloat(amount) })
+                    });
+                    
+                    if (response.ok) {
+                        alert('Money added successfully!');
+                        location.reload();
+                    } else {
+                        alert('Error adding money');
+                    }
+                } catch (error) {
+                    alert('Error: ' + error.message);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
