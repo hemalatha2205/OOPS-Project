@@ -30,6 +30,17 @@ public class RideService {
     private final RideFactory rideFactory;
     private final FareCalculationStrategy fareCalculationStrategy;
     
+    // Overloaded method for customer controller
+    @Transactional
+    @Async
+    public synchronized CompletableFuture<Ride> requestRide(Long riderId, 
+                                                              String pickupLocation, Double pickupLat, Double pickupLon,
+                                                              String dropLocation, Double dropLat, Double dropLon,
+                                                              Double distance, String rideType) {
+        return requestRide(riderId, rideType, pickupLocation, pickupLat, pickupLon, 
+                          dropLocation, dropLat, dropLon, false);
+    }
+    
     @Transactional
     @Async
     public synchronized CompletableFuture<Ride> requestRide(Long riderId, String rideType, 
@@ -154,6 +165,29 @@ public class RideService {
         return rideRepository.findAll().stream()
                 .filter(ride -> ride.getFare() >= minFare && ride.getFare() <= maxFare)
                 .collect(Collectors.toList());
+    }
+    
+    public List<Ride> getAllRides() {
+        return rideRepository.findAll();
+    }
+    
+    public Map<String, Object> getRideAnalytics() {
+        List<Ride> allRides = rideRepository.findAll();
+        List<Ride> completedRides = rideRepository.findAllCompletedRides();
+        
+        Double totalRevenue = completedRides.stream()
+                .mapToDouble(Ride::getFare)
+                .sum();
+        
+        Double averageFare = completedRides.isEmpty() ? 0.0 : 
+                completedRides.stream().mapToDouble(Ride::getFare).average().orElse(0.0);
+        
+        return Map.of(
+                "totalRides", allRides.size(),
+                "completedRides", completedRides.size(),
+                "totalRevenue", Math.round(totalRevenue * 100.0) / 100.0,
+                "averageFare", Math.round(averageFare * 100.0) / 100.0
+        );
     }
     
     private Driver findNearestAvailableDriver(Double latitude, Double longitude) {

@@ -17,6 +17,10 @@ public class Driver {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
+    @OneToOne
+    @JoinColumn(name = "user_id", unique = true)
+    private User user;
+    
     @Column(nullable = false)
     private String name;
     
@@ -28,6 +32,20 @@ public class Driver {
     
     @Column(nullable = false)
     private String vehicleNumber;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private VehicleCategory vehicleCategory = VehicleCategory.CAR;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private ServiceType serviceType = ServiceType.STANDARD;
+    
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean online = false;
     
     private Double rating;
     
@@ -56,5 +74,13 @@ public class Driver {
     
     public void updateEarnings(Double fare) {
         this.totalEarnings += fare;
+    }
+    
+    public enum VehicleCategory {
+        CAR, AUTO, BIKE
+    }
+    
+    public enum ServiceType {
+        ECONOMY, STANDARD, PREMIUM
     }
 }

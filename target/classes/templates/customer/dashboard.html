@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard - RideSharing</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .navbar-user {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .welcome-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .welcome-card h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .wallet-balance {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        
+        .map-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .map-container h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        #map {
+            height: 500px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .location-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .input-group label {
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .input-group input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .location-btn {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+        
+        .location-btn:hover {
+            background: #45a049;
+        }
+        
+        .ride-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .ride-option {
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .ride-option:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+        }
+        
+        .ride-option.selected {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+        
+        .ride-option h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .ride-option .price {
+            color: #667eea;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .book-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        .book-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .book-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .recent-rides {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .recent-rides h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .ride-card {
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .ride-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .ride-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-requested { background: #fff3cd; color: #856404; }
+        .status-assigned { background: #d1ecf1; color: #0c5460; }
+        .status-started { background: #cce5ff; color: #004085; }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">🚗 RideShare - Customer</div>
+        <div class="navbar-user">
+            <span th:text="${user.name}">User</span>
+            <form th:action="@{/logout}" method="post" style="display: inline;">
+                <button type="submit" class="logout-btn" style="background: none; border: none; color: white; cursor: pointer;">Logout</button>
+            </form>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="welcome-card">
+            <h2>Welcome back, <span th:text="${user.name}">Customer</span>! 👋</h2>
+            <p>Book your next ride with ease</p>
+            <div class="wallet-balance" th:if="${rider != null}">
+                💰 Wallet Balance: ₹<span th:text="${rider.walletBalance}">0</span>
+            </div>
+        </div>
+        
+        <div class="map-container">
+            <h3>📍 Book a Ride</h3>
+            
+            <button class="location-btn" onclick="getCurrentLocation()">📍 Use Current Location</button>
+            
+            <div class="location-inputs">
+                <div class="input-group">
+                    <label>📍 Pickup Location</label>
+                    <input type="text" id="pickupSearch" placeholder="Search for pickup location..." />
+                    <small style="color: #888; margin-top: 5px;">Lat: <span id="pickupLat">0</span>, Lng: <span id="pickupLng">0</span></small>
+                </div>
+                
+                <div class="input-group">
+                    <label>🎯 Drop Location</label>
+                    <input type="text" id="dropSearch" placeholder="Search for drop location..." />
+                    <small style="color: #888; margin-top: 5px;">Lat: <span id="dropLat">0</span>, Lng: <span id="dropLng">0</span></small>
+                </div>
+            </div>
+            
+            <div id="map"></div>
+            
+            <div id="rideOptionsDiv" style="display: none;">
+                <h4 style="margin-bottom: 15px;">Select Ride Type:</h4>
+                <div class="ride-options">
+                    <div class="ride-option" data-type="STANDARD" onclick="selectRideType('STANDARD')">
+                        <h4>🚗 Standard</h4>
+                        <p style="color: #888; font-size: 14px;">Comfortable sedans</p>
+                        <div class="price">₹<span id="standardFare">0</span></div>
+                    </div>
+                    
+                    <div class="ride-option" data-type="POOL" onclick="selectRideType('POOL')">
+                        <h4>🚙 Pool</h4>
+                        <p style="color: #888; font-size: 14px;">Share & Save</p>
+                        <div class="price">₹<span id="poolFare">0</span></div>
+                    </div>
+                    
+                    <div class="ride-option" data-type="LUXURY" onclick="selectRideType('LUXURY')">
+                        <h4>✨ Luxury</h4>
+                        <p style="color: #888; font-size: 14px;">Premium experience</p>
+                        <div class="price">₹<span id="luxuryFare">0</span></div>
+                    </div>
+                </div>
+                
+                <button class="book-btn" onclick="bookRide()" id="bookBtn" disabled>Book Ride</button>
+            </div>
+        </div>
+        
+        <div class="recent-rides" th:if="${rides != null and !#lists.isEmpty(rides)}">
+            <h3>🕒 Recent Rides</h3>
+            <div th:each="ride : ${rides}" class="ride-card">
+                <h4 th:text="${ride.pickupLocation + ' → ' + ride.dropLocation}">Route</h4>
+                <p>Distance: <span th:text="${ride.distance}">0</span> km | Fare: ₹<span th:text="${ride.fare}">0</span></p>
+                <span class="ride-status" th:classappend="${'status-' + #strings.toLowerCase(ride.status)}" 
+                      th:text="${ride.status}">Status</span>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script th:inline="javascript">
+        let map;
+        let pickupMarker, dropMarker;
+        let pickupCoords = null, dropCoords = null;
+        let selectedRideType = null;
+        const riderId = /*[[${rider?.id}]]*/ null;
+        
+        // Initialize map
+        map = L.map('map').setView([28.6139, 77.2090], 13); // Delhi coordinates
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        
+        // Map click handler
+        map.on('click', function(e) {
+            if (!pickupCoords) {
+                setPickupLocation(e.latlng.lat, e.latlng.lng);
+            } else if (!dropCoords) {
+                setDropLocation(e.latlng.lat, e.latlng.lng);
+            }
+        });
+        
+        // Get current location
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    setPickupLocation(lat, lng);
+                    map.setView([lat, lng], 15);
+                    reverseGeocode(lat, lng, 'pickup');
+                }, function() {
+                    alert('Unable to get your location');
+                });
+            }
+        }
+        
+        // Search functionality
+        document.getElementById('pickupSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchLocation(this.value, 'pickup');
+            }
+        });
+        
+        document.getElementById('dropSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchLocation(this.value, 'drop');
+            }
+        });
+        
+        // Search location using Nominatim
+        function searchLocation(query, type) {
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length > 0) {
+                        const lat = parseFloat(data[0].lat);
+                        const lng = parseFloat(data[0].lon);
+                        
+                        if (type === 'pickup') {
+                            setPickupLocation(lat, lng);
+                        } else {
+                            setDropLocation(lat, lng);
+                        }
+                        
+                        map.setView([lat, lng], 15);
+                    } else {
+                        alert('Location not found');
+                    }
+                });
+        }
+        
+        // Reverse geocode
+        function reverseGeocode(lat, lng, type) {
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (type === 'pickup') {
+                        document.getElementById('pickupSearch').value = data.display_name;
+                    } else {
+                        document.getElementById('dropSearch').value = data.display_name;
+                    }
+                });
+        }
+        
+        function setPickupLocation(lat, lng) {
+            pickupCoords = {lat: lat, lng: lng};
+            document.getElementById('pickupLat').textContent = lat.toFixed(6);
+            document.getElementById('pickupLng').textContent = lng.toFixed(6);
+            
+            if (pickupMarker) map.removeLayer(pickupMarker);
+            pickupMarker = L.marker([lat, lng], {
+                icon: L.divIcon({
+                    className: 'custom-marker',
+                    html: '<div style="background: green; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px;">📍</div>'
+                })
+            }).addTo(map);
+            
+            checkAndCalculateFare();
+        }
+        
+        function setDropLocation(lat, lng) {
+            dropCoords = {lat: lat, lng: lng};
+            document.getElementById('dropLat').textContent = lat.toFixed(6);
+            document.getElementById('dropLng').textContent = lng.toFixed(6);
+            
+            if (dropMarker) map.removeLayer(dropMarker);
+            dropMarker = L.marker([lat, lng], {
+                icon: L.divIcon({
+                    className: 'custom-marker',
+                    html: '<div style="background: red; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px;">🎯</div>'
+                })
+            }).addTo(map);
+            
+            checkAndCalculateFare();
+        }
+        
+        function checkAndCalculateFare() {
+            if (pickupCoords && dropCoords) {
+                const distance = calculateDistance(pickupCoords.lat, pickupCoords.lng, dropCoords.lat, dropCoords.lng);
+                
+                // Calculate fares (₹10/km base)
+                const baseFare = distance * 10;
+                document.getElementById('standardFare').textContent = Math.round(baseFare);
+                document.getElementById('poolFare').textContent = Math.round(baseFare * 0.7);
+                document.getElementById('luxuryFare').textContent = Math.round(baseFare * 1.5);
+                
+                document.getElementById('rideOptionsDiv').style.display = 'block';
+            }
+        }
+        
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Earth radius in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+        
+        function selectRideType(type) {
+            selectedRideType = type;
+            document.querySelectorAll('.ride-option').forEach(el => el.classList.remove('selected'));
+            document.querySelector(`[data-type="${type}"]`).classList.add('selected');
+            document.getElementById('bookBtn').disabled = false;
+        }
+        
+        function bookRide() {
+            if (!pickupCoords || !dropCoords || !selectedRideType) {
+                alert('Please select pickup, drop locations and ride type');
+                return;
+            }
+            
+            const distance = calculateDistance(pickupCoords.lat, pickupCoords.lng, dropCoords.lat, dropCoords.lng);
+            
+            const formData = new URLSearchParams();
+            formData.append('riderId', riderId);
+            formData.append('pickupLocation', document.getElementById('pickupSearch').value);
+            formData.append('pickupLat', pickupCoords.lat);
+            formData.append('pickupLng', pickupCoords.lng);
+            formData.append('dropLocation', document.getElementById('dropSearch').value);
+            formData.append('dropLat', dropCoords.lat);
+            formData.append('dropLng', dropCoords.lng);
+            formData.append('distance', distance);
+            formData.append('rideType', selectedRideType);
+            
+            document.getElementById('bookBtn').disabled = true;
+            document.getElementById('bookBtn').textContent = 'Booking...';
+            
+            fetch('/customer/book-ride', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Ride booked successfully! Driver assigned: ID ' + data.driver.id);
+                window.location.reload();
+            })
+            .catch(error => {
+                alert('Error booking ride: ' + error.message);
+                document.getElementById('bookBtn').disabled = false;
+                document.getElementById('bookBtn').textContent = 'Book Ride';
+            });
+        }
+    </script>
+</body>
+</html>

@@ -15,8 +15,10 @@ public interface DriverRepository extends JpaRepository<Driver, Long> {
     
     List<Driver> findByAvailableTrue();
     
-    @Query("SELECT d FROM Driver d WHERE d.available = true " +
-           "ORDER BY SQRT(POWER(d.latitude - :latitude, 2) + POWER(d.longitude - :longitude, 2)) ASC")
+    @Query(value = "SELECT * FROM drivers d WHERE d.available = true " +
+           "ORDER BY ((d.latitude - ?1) * (d.latitude - ?1) + " +
+           "(d.longitude - ?2) * (d.longitude - ?2))", 
+           nativeQuery = true)
     List<Driver> findNearestAvailableDrivers(Double latitude, Double longitude);
     
     @Query("SELECT d FROM Driver d ORDER BY d.totalEarnings DESC")
